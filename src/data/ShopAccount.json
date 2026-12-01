@@ -1,7 +1,35 @@
 {
     "shops":[
-
+        {
+            "id":"1",
+            "shopName":"Janes Jeans",
+            "ShopEmail":"JJ@gmail.com",
+            "ShopDescription":"I sell the best forign made jeans in the market",
+            "ShopNumber":"09166229015"
+        }
     ],
     "products":[
+        {
+            "id":1,
+            "name":"Turkish Blue Jeans",
+            "price":"67000",
+            "description":"Turkish blue jeans 1995 style",
+            "shopId":"1"
+        },
+        {
+            "id":2,
+            "name":"Chinese Blue Jean Fabric",
+            "price":"30000",
+            "description":"Imported chinese blue jean fabric",
+            "shopId":"2"
+        },
+        {
+            "id":3,
+            "name":"American Lather Jeans",
+            "price":"56000",
+            "description":"Top of the market american leather jean",
+            "shopId":"3"
+        }
     ]
+
 }

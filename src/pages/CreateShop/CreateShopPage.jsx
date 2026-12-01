@@ -3,7 +3,7 @@ import Button from "../../components/ui/Button";
 import NavBar from "../../components/layout/NavBar";
 import { Link } from "react-router-dom";
 import Caption from "../../components/ui/Caption";
-
+import Footer from "../../components/ui/Footer";
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -28,56 +28,8 @@ export default function CreateShopPage(){
     })
 
 
-    // 
-    // const handleShopName = (e) =>{
-    //     console.log('Setting shop name')
 
-    //         const setShopName = {
-    //             ...shopdata,
-    //             shop_name: e.target.value.trim()
-    //         }
-    //         Setshopdata(setShopName)
-
-    //     console.log('after setting shop data:',shopdata)
-    // }
-
-    // const handleShopEmail = (e) =>{
-    //     console.log('Setting shop email')
-
-    //     const setShopEmail = {
-    //         ...shopdata,
-    //         shop_email: e.target.value
-    //     }
-
-    //     Setshopdata(setShopEmail)
-    //     console.log('after setting shop data:', shopdata)
-    // }
-
-    // const handleShopDescription = (e) =>{
-    //     console.log('Setting shop description')
-        
-    //     const setShopDescription = {
-    //         ...shopdata,
-    //         shop_description: e.target.value
-    //     }
-
-    //     Setshopdata(setShopDescription)
-    //     console.log('after setting shop data:', shopdata)
-    // }
-
-    // const handleShopNumber = (e) =>{
-    //     console.log('Setting shop number')
-        
-    //     const setShopNumber = {
-    //         ...shopdata,
-    //         shop_phonenumber: e.target.value
-    //     }
-
-    //     Setshopdata(setShopNumber)
-    //     console.log('after setting shop data:', shopdata)
-    // }
-
-
+    // uodate's the shopdata state
     const handleShopChange = (e) => {
         const {name, value} = e.target
 
@@ -87,52 +39,90 @@ export default function CreateShopPage(){
         }))
     }
 
-    // Handle form inputs and return message object
-    // containing errors based on conditional evalutation 
-    const validateShopData = () => {
-        // initailize a message object
-        const message = {}
+    const validateField = (name, value) => {
+        let message = ""
 
-        // validation logic for shop name
-        if(shopdata.shop_name === '' || shopdata.shop_name === null){
-            message.name_error = 'shop name is required'
-        }else if(shopdata.shop_name.length > 50){
-            message.name_error = 'shop name must be at most 50 characters'
+        if(name === 'shop_name'){
+            if(!value.trim()){
+                message = 'shop name is required'
+            }else if(value.trim().length > 50){
+                message = 'shop name must be at most 50 characters'
+            }
         }
 
-        // validation logic for shop email
-        if(shopdata.shop_email === ''){
-            message.email_error = 'shop email is required'
-        }else if(shopdata.shop_email){
-            return
+        if (name === "shop_email") {
+            if (!value.trim()) {
+                message = "shop email is required"
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) {
+                message = "please enter a valid email address"
+            }
         }
 
-        // validation logic for shop description
-        if(shopdata.shop_description === ''){
-            message.description_error = "shop description can't be empty"
-        }else if(shopdata.shop_description.length > 500){
-            message.description_error = "shop description must be a maximum of 500 characters"
+        if (name === "shop_description") {
+            if (!value.trim()) {
+                message = "shop description can't be empty"
+            } else if (value.length > 500) {
+                message =  "shop description must be a maximum of 500 characters"
+            }
         }
 
-        // validation logic shop phonenumber
-        if(shopdata.shop_phonenumber === ''){
-            message.phonenumber_error = 'phone number is required'
-        }else if(shopdata.shop_phonenumber.length < 11){
-            message.phonenumber_error = 'phone number is not valid'
-        }
+        if (name === "shop_phonenumber") {
+            if (!value.trim()) {
+                message = "phone number is required"
+            } else if (value.trim().length < 11) {
+                message = "phone number is not valid"
+            }
+}
 
         return message
+    }
+
+    const handleBlur = (e) => {
+    const { name, value } = e.target
+
+    const message = validateField(name, value)
+
+    setError(prev => ({
+        ...prev,
+        [`${name.replace("shop_", "")}_error`]: message
+        }))
+    }
+
+    // Handle form inputs and return message object
+    // containing errors based on conditional evalutation 
+    const validateShopData = (data) => {
+        // initailize a message object
+        const errors = {}
+
+        // get the passed object name properties,
+        // loops over each property 
+        Object.keys(data).forEach(name =>{  // an iterable representing each item in the object
+            // initialize a message variable, 
+            const message = validateField(name, data[name]) 
+
+            if(message){
+                const errorKey = {
+                shop_name: "name_error",
+                shop_email: "email_error",
+                shop_description: "description_error",
+                shop_phonenumber: "phonenumber_error"
+            }[name]
+
+            errors[errorKey] = message
+            }
+        })
+
+        return errors
     }
 
 
     const handleCreateShop = (event) => {
         event.preventDefault()
-        // console.log(event.target)
-        // console.log("form submitted...")
-        const validationErrors = validateShopData
+
+        const validationErrors = validateShopData(shopdata)
         
         setError(validationErrors)
-        console.log(error)
+    
         // navigate('/')
         
         if(Object.keys(validationErrors).length > 0){
@@ -144,12 +134,6 @@ export default function CreateShopPage(){
 
 
     }
-        useEffect(()=>{
-                setTimeout( () => {
-                console.log(error)
-                console.log(shopdata)
-        }, 1000)
-        },)
 
     return(
         <div className="">
@@ -178,9 +162,10 @@ export default function CreateShopPage(){
                             className={error?.name_error ?
                                 'focus-visible:outline-danger outline-danger outline-2  outline-offset-2 border  p-4 rounded-control w-full':
                                 'border border-line p-4 rounded-control w-full'}
-                            onChange={(e) => handleShopChange(e)}
-                            // onBlur={validateShopData}
-    
+                            value={shopdata.shop_name}
+                            onChange={handleShopChange}
+                            onBlur={handleBlur}
+                            // required
                             />
                             {/*error message is shown based on boolean state as well as the style implementation  */}
                             {error?.name_error && (<p className={`${error.name_error && "error"}`}>{error.name_error}</p>)}
@@ -190,7 +175,7 @@ export default function CreateShopPage(){
 
                             <label htmlFor="shop_email" 
                             className="font-bold" 
-                            onSubmit={handleCreateShop}>
+                            >
                                 Shop email
                             </label>
 
@@ -202,7 +187,9 @@ export default function CreateShopPage(){
                                 "focus-visible:outline-danger outline-danger outline-2  outline-offset-2 border  p-4 rounded-control w-full" 
                                 : "border border-line p-4 rounded-control w-full" }
                             value={shopdata.shop_email} 
-                            onChange={(e) => handleShopChange(e)}
+                            onChange={handleShopChange}
+                            onBlur={handleBlur}
+                            required
     
                             />
                              {/*error message is shown based on boolean state as well as the style implementation  */}
@@ -223,7 +210,9 @@ export default function CreateShopPage(){
                                 "focus-visible:outline-danger outline-danger outline-2  outline-offset-2 border  p-4 rounded-control w-full" 
                                 : "border border-line p-4 rounded-control w-full" }
                             value={shopdata.shop_description} 
-                            onChange={(e) => handleShopChange(e)}
+                            onChange={handleShopChange}
+                            onBlur={handleBlur}
+                            required
     
                             ></textarea>
                             
@@ -250,12 +239,15 @@ export default function CreateShopPage(){
                             {error?.phonenumber_error && (<p className={`${error.phonenumber_error && "error"}`}>{error.phonenumber_error}</p>)}
                         </div>
                 </CreateShop>
+            </main>
+
+            <Footer>
                 
                 <div className=" border-t border-line p-5 h-14">
                     <Button label={'Create Shop'} className={'btn min-h-control w-full'} onEvent={() => {formRef.current.requestSubmit()}}/>
                 </div>
-            </main>
 
+            </Footer>
         </div>
     )
 }

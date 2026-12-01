@@ -71,8 +71,12 @@
 }
 
 /* 3. Touch target helpers: min-h-tap (44px), min-h-control (48px) */
-@utility min-h-tap { min-height: 44px; }
-@utility min-h-control { min-height: 48px; }
+@utility min-h-tap { 
+  min-height: 44px; 
+}
+@utility min-h-control { 
+  min-height: 48px; 
+}
 
 /* 4. Base */
 @layer base {

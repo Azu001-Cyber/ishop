@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Outlet } from "react-router-dom";
 
-export default function TopBar({ title = "iShop", children}) {
+export default function TopBar({ title = "iShop"}) {
     return (
         <>
             <header className="sticky top-0 z-5 border-b border-line bg-bg">
@@ -11,10 +11,6 @@ export default function TopBar({ title = "iShop", children}) {
                 {title}<span className="text-accent">.</span>
                 </Link>
                 </span>
-
-                <div>
-                    {children}
-                </div>
             </div>
             </header>
             <main>
